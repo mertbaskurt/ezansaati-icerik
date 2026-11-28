@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '17 1 * * 1' # Her pazartesi 04:17 (TSİ)
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tool/**
+      - .github/workflows/ayna.yml
 
 permissions:
   contents: write
