@@ -1,0 +1,42 @@
+name: Vakit aynası
+
+on:
+  schedule:
+    - cron: '17 1 * * 1' # Her pazartesi 04:17 (TSİ)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ayna
+  cancel-in-progress: false
+
+jobs:
+  ayna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Vakitleri çek
+        run: python3 tool/ayna.py --out site/v1
+
+      - name: Değişiklikleri kaydet
+        run: |
+          git config user.name "ezan-ayna"
+          git config user.email "ezan-ayna@users.noreply.github.com"
+          git add site
+          if ! git diff --cached --quiet; then
+            git commit -m "veri: vakit aynası $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
