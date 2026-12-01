@@ -6,7 +6,7 @@ yılının bütün vakitleri yayımlanır. Bu araç her ilçe için yılda bir k
 o tabloyu okur ve küçük bir dosyaya yazar:
 
   site/v1/yillik/{ilceId}/{yyyy}.json
-  {"v":1,"ilce":"9541","yil":2026,"kaynak":"...",
+  {"v":1,"ilce":"9541","yil":2026,"kaynak":"...","utc_kurali":[...],
    "gunler":[["2026-01-01",180,"12.7.1447","06:33","08:03","12:57",
               "15:20","17:41","19:05"], ...]}
 
@@ -16,6 +16,13 @@ kez indirince ilçenin bütün yılı cihazda olur.
 
 Dosyası tam olan ilçe yeniden indirilmez; yıl değişince yeni yıl okunur.
 EzanVakti aynasıyla (site/v1/vakitler) çakışan günler karşılaştırılır.
+
+UTC farkı veriden çıkarılır, ülke tablosu tutulmaz: tablodaki öğle
+saatinin yaz saati geçişlerinde yaptığı sıçramalar ve EzanVakti'nin o
+ilçe için verdiği UTC farkları, IANA saat dilimlerinin o yılki fark
+dizileriyle karşılaştırılır. Yalnızca bir dizi tutarsa dosya yazılır;
+tutmazsa ilçe atlanır ve uygulama aylık aynaya düşer (yanlış saat
+yazmaktansa yazmamak).
 Yalnızca Python standart kütüphanesi.
 """
 import argparse
@@ -28,20 +35,14 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, available_timezones
 
 SITE = 'https://namazvakitleri.diyanet.gov.tr'
 USER_AGENT = 'EzanSaati-ayna/1.0 (+https://github.com/mertbaskurt/ezansaati-icerik)'
 
-# EzanVakti ülke kimliği → saat dilimi (aynadaki ülkeler).
-TIMEZONES = {
-    '2': 'Europe/Istanbul',
-    '13': 'Europe/Berlin',
-    '4': 'Europe/Amsterdam',
-    '11': 'Europe/Brussels',
-    '21': 'Europe/Paris',
-    '35': 'Europe/Vienna',
-}
+# Öğle saatinde bundan büyük günlük sıçrama yaz saati geçişidir (güneşin
+# kendi kayması günde en çok ~0,5 dk).
+JUMP_MIN = 15
 AYLAR = {'ocak': 1, 'şubat': 2, 'mart': 3, 'nisan': 4, 'mayıs': 5, 'haziran': 6,
          'temmuz': 7, 'ağustos': 8, 'eylül': 9, 'ekim': 10, 'kasım': 11, 'aralık': 12}
 HICRI = {'muharrem': 1, 'safer': 2, 'rebiulevvel': 3, 'rebiülevvel': 3,
@@ -117,6 +118,80 @@ def noon_offset(tz, date):
     return int(noon.utcoffset().total_seconds() // 60)
 
 
+_SERIES = {}
+
+
+def offset_series(year):
+    """Yılın her günü için öğlen UTC farkı dizisi → o diziyi izleyen saat
+    dilimleri. Aynı kuralları izleyen bölgeler tek dizide birleşir."""
+    if year not in _SERIES:
+        start = dt.date(year, 1, 1)
+        days = (dt.date(year + 1, 1, 1) - start).days
+        dates = [start + dt.timedelta(days=i) for i in range(days)]
+        series = {}
+        for tz in sorted(available_timezones()):
+            if tz.startswith(('posix/', 'right/')) or tz in ('Factory', 'localtime'):
+                continue
+            try:
+                key = tuple(noon_offset(tz, d) for d in dates)
+            except (ValueError, OSError):
+                continue
+            series.setdefault(key, []).append(tz)
+        _SERIES[year] = series
+    return _SERIES[year]
+
+
+def mirror_offsets(root, ilce):
+    """EzanVakti aynasındaki günlerin UTC farkı (dakika), ISO tarihten."""
+    folder = os.path.join(root, 'vakitler', ilce)
+    out = {}
+    if not os.path.isdir(folder):
+        return out
+    for name in os.listdir(folder):
+        with open(os.path.join(folder, name), encoding='utf-8') as f:
+            for day in json.load(f):
+                m = re.search(r'([+-])(\d{2}):(\d{2})$', day.get('MiladiTarihUzunIso8601') or '')
+                if not m:
+                    continue
+                d, mo, y = day['MiladiTarihKisa'].split('.')
+                minutes = int(m.group(2)) * 60 + int(m.group(3))
+                out[dt.date(int(y), int(mo), int(d))] = -minutes if m.group(1) == '-' else minutes
+    return out
+
+
+def infer_offsets(rows, anchors):
+    """Tablodaki öğle sıçramalarına ve aynadaki farklara uyan tek fark
+    dizisi ve onu izleyen örnek saat dilimleri; bulunamazsa (None, sebep)."""
+    year = rows[0][0].year
+    noon = [int(t[2][:2]) * 60 + int(t[2][3:]) for _, _, t in rows]
+    deltas = [0] + [b - a for a, b in zip(noon, noon[1:])]
+    index = {d: i for i, (d, _, _) in enumerate(rows)}
+    usable = {index[d]: off for d, off in anchors.items() if d in index}
+    if not usable:
+        return None, 'aynada bu yıldan gün yok'
+    fits = []
+    for key, zones in offset_series(year).items():
+        if len(key) != len(rows):
+            continue
+        ok = True
+        for i in range(1, len(key)):
+            step = key[i] - key[i - 1]
+            if abs(deltas[i] - step) > 3 or (step == 0 and abs(deltas[i]) >= JUMP_MIN):
+                ok = False
+                break
+        if not ok:
+            continue
+        # Geçiş gününün gece yarısı farkı öğlenkinden ayrı olabilir.
+        if all(key[i] == off for i, off in usable.items()
+               if i == 0 or key[i] == key[i - 1]):
+            fits.append((key, zones))
+    if len(fits) == 1:
+        return list(fits[0][0]), fits[0][1][:3]
+    if not fits:
+        return None, 'uyan saat dilimi yok'
+    return None, f'{len(fits)} dizi uyuyor: ' + ', '.join(z[0] for _, z in fits[:4])
+
+
 def compare_with_mirror(root, ilce, rows):
     """EzanVakti aynasıyla çakışan günlerde fark sayısı."""
     folder = os.path.join(root, 'vakitler', ilce)
@@ -144,6 +219,8 @@ def main():
     ap.add_argument('--out', default='site/v1')
     ap.add_argument('--gecikme', type=float, default=0.5, help='istekler arası saniye')
     ap.add_argument('--sinir', type=int, default=0, help='deneme için en çok ilçe')
+    ap.add_argument('--sure-dk', type=float, default=0,
+                    help='bu kadar dakika sonra yeni istek yapmadan bitir (0 = sınırsız)')
     ap.add_argument('--zorla', action='store_true', help='tam dosyaları da yenile')
     args = ap.parse_args()
 
@@ -152,11 +229,22 @@ def main():
     os.makedirs(out_root, exist_ok=True)
     this_year = dt.date.today().year
     started = dt.datetime.now(dt.timezone.utc)
+    out_of_time = False
     fetched = skipped = 0
     failed, mismatched = [], []
     compared = differing = 0
 
-    for ulke, tz in TIMEZONES.items():
+    listed = os.path.join(root, 'konumlar', 'ulkeler.json')
+    if os.path.exists(listed):
+        with open(listed, encoding='utf-8') as f:
+            countries = [u['id'] for u in json.load(f)]
+    else:
+        countries = [n[:-5] for n in os.listdir(os.path.join(root, 'konumlar'))
+                     if n.endswith('.json') and n[:-5].isdigit()]
+    countries.sort(key=lambda i: (i != '2', int(i)))
+    no_offset = []
+    seen = set()
+    for ulke in countries:
         path = os.path.join(root, 'konumlar', f'{ulke}.json')
         if not os.path.exists(path):
             print(f'  ! {path} yok, ülke atlandı', file=sys.stderr)
@@ -168,6 +256,12 @@ def main():
                 if args.sinir and fetched >= args.sinir:
                     break
                 ilce_id = ilce['IlceID']
+                if ilce_id in seen:
+                    continue
+                seen.add(ilce_id)
+                if args.sure_dk and (dt.datetime.now(dt.timezone.utc) - started).total_seconds() > args.sure_dk * 60:
+                    out_of_time = True
+                    break
                 target = os.path.join(out_root, ilce_id, f'{this_year}.json')
                 if os.path.exists(target) and not args.zorla:
                     skipped += 1
@@ -179,6 +273,11 @@ def main():
                     failed.append(ilce_id)
                     print(f'  ! {ilce_id}: {e}', file=sys.stderr)
                     continue
+                offsets, zone = infer_offsets(rows, mirror_offsets(root, ilce_id))
+                if offsets is None:
+                    no_offset.append(f'{ilce_id}: {zone}')
+                    print(f'  ! {ilce_id}: UTC farkı çıkarılamadı ({zone})', file=sys.stderr)
+                    continue
                 same, diff = compare_with_mirror(root, ilce_id, rows)
                 compared += same + diff
                 differing += diff
@@ -189,15 +288,16 @@ def main():
                     'ilce': ilce_id,
                     'yil': year,
                     'kaynak': f'{SITE}/tr-TR/{ilce_id}',
+                    'utc_kurali': zone,
                     'gunler': [
-                        [d.isoformat(), noon_offset(tz, d), h, *t] for d, h, t in rows
+                        [d.isoformat(), o, h, *t] for (d, h, t), o in zip(rows, offsets)
                     ],
                 }
                 os.makedirs(os.path.dirname(os.path.join(out_root, ilce_id, f'{year}.json')), exist_ok=True)
                 with open(os.path.join(out_root, ilce_id, f'{year}.json'), 'w', encoding='utf-8') as f:
                     json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
                 fetched += 1
-                if fetched % 100 == 0:
+                if fetched % 500 == 0:
                     print(f'{fetched} ilçe tamam')
 
     # Geçmiş yıllar silinir.
@@ -214,9 +314,12 @@ def main():
     summary = {
         'calisma': started.isoformat(timespec='seconds'),
         'sure_sn': round((dt.datetime.now(dt.timezone.utc) - started).total_seconds()),
+        'sure_doldu': out_of_time,
         'indirilen': fetched,
         'atlanan_tam': skipped,
         'hata': failed,
+        'utc_farki_yok': no_offset[:100],
+        'utc_farki_yok_sayi': len(no_offset),
         'karsilastirilan_gun': compared,
         'farkli_gun': differing,
         'farkli_ilce': mismatched[:50],
