@@ -9,6 +9,7 @@ Ezan Saati: Namaz & Kıble uygulamasının herkese açık içerik deposu. GitHub
 | `site/v1/konumlar/{ulkeId}.json` | Şehir ve ilçe listesi |
 | `site/v1/konumlar/ulkeler.json` | Ülke kimliği, adı ve ISO 3166 kodu |
 | `site/v1/durum.json` | Son ayna çalışmasının özeti |
+| `site/gizlilik/`, `site/sartlar/` | Gizlilik Politikası ve Kullanım Şartları (TR); İngilizcesi `site/en/privacy/`, `site/en/terms/` |
 | `site/v1/yillik/{ilceId}/{yyyy}.json` | Diyanet yıllık vakit tablosu, ilçe başına yılda bir dosya (namazvakitleri.diyanet.gov.tr) |
 | `site/v1/yillik/durum.json` | Yıllık aynanın özeti (EzanVakti ile karşılaştırma dahil) |
 
