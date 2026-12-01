@@ -1,0 +1,25 @@
+name: Resmî tablo ölçümü
+on:
+  push:
+    branches: [olcum]
+    paths: ['tool/olcum.py', '.github/workflows/olcum.yml']
+permissions:
+  contents: write
+jobs:
+  olcum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tool/olcum.py
+      - name: olcum-veri dalına yaz
+        run: |
+          cd /tmp/olcum
+          git init -q
+          git config user.name "ezan-ci"
+          git config user.email "ezan-ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q --orphan olcum-veri
+          git add -A
+          git commit -q -m "veri: resmî tablo ölçümü"
+          git push -q -f origin olcum-veri
