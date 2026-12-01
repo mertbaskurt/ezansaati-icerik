@@ -1,0 +1,65 @@
+name: Yıllık vakit aynası
+
+# Diyanet'in yıllık vakit tablolarını (namazvakitleri.diyanet.gov.tr) ilçe
+# başına bir dosyaya yazar: site/v1/yillik/{ilceId}/{yyyy}.json (K-28).
+# Tam dosyalar yeniden indirilmez; yıl değişince yeni yıl okunur.
+on:
+  schedule:
+    - cron: '41 0 1 * *' # Her ayın 1'i 03:41 (TSİ)
+    - cron: '41 0 2 1 *' # 2 Ocak: yeni yıl tablosu yayımlanmışsa
+  workflow_dispatch:
+    inputs:
+      sinir:
+        description: 'En çok ilçe (0 = hepsi)'
+        default: '0'
+      zorla:
+        description: 'Tam dosyaları da yenile (true/false)'
+        default: 'false'
+  push:
+    branches: [main]
+    paths:
+      - tool/yillik.py
+      - .github/workflows/yillik.yml
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ayna
+  cancel-in-progress: false
+
+jobs:
+  yillik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Yıllık tabloları çek
+        run: |
+          args="--out site/v1"
+          if [ -n "${{ inputs.sinir }}" ] && [ "${{ inputs.sinir }}" != "0" ]; then args="$args --sinir ${{ inputs.sinir }}"; fi
+          if [ "${{ inputs.zorla }}" = "true" ]; then args="$args --zorla"; fi
+          python3 tool/yillik.py $args
+          cat site/v1/yillik/durum.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Değişiklikleri kaydet
+        if: always()
+        run: |
+          git config user.name "ezan-ayna"
+          git config user.email "ezan-ayna@users.noreply.github.com"
+          git add site
+          if ! git diff --cached --quiet; then
+            git commit -m "veri: yıllık vakit aynası $(date -u +%Y-%m-%d)"
+            git pull --rebase -q
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
