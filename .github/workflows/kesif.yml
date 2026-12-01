@@ -1,0 +1,12 @@
+name: Ülke keşfi
+on:
+  push:
+    branches: [kesif]
+jobs:
+  kesif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tool/kesif.py
+      - run: cat /tmp/kesif.md >> "$GITHUB_STEP_SUMMARY"; cat /tmp/kesif.md
