@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "kissalar": [
+  {
+   "id": "magaradaki-gencler",
+   "kategori": "kuran",
+   "tarih": "2026-12-02",
+   "ucretsiz": true,
+   "dakika": 4,
+   "baslik": {
+    "tr": "Mağaradaki Gençler",
+    "en": "The Youths of the Cave",
+    "ar": "أصحاب الكهف"
+   },
+   "ozet": {
+    "tr": "İnançlarını korumak için bir mağaraya sığınan gençler ve yıllar süren uykuları.",
+    "en": "A group of young believers who took refuge in a cave to protect their faith, and their long sleep."
+   },
+   "metin": {
+    "tr": "Onlar, Rablerine inanmış bir avuç gençti. Allah onların hidayetini artırmıştı.\n\nYaşadıkları toplum Allah'tan başka şeylere tapıyordu. Gençler ise kalkıp \"Rabbimiz, göklerin ve yerin Rabbidir. O'ndan başkasına asla ilâh demeyiz\" dediler.\n\nİnançlarını korumak için o toplumdan ayrılıp bir mağaraya sığındılar ve dua ettiler: \"Rabbimiz! Bize katından bir rahmet ver ve işimizde bize doğru yolu kolaylaştır.\"\n\nAllah onları mağarada yıllarca sürecek derin bir uykuya daldırdı. Güneş doğarken mağaralarının sağından, batarken solundan geçiyordu. Köpekleri de mağaranın girişinde ön ayaklarını uzatmış duruyordu.\n\nUyandıklarında birbirlerine sordular: \"Ne kadar kaldınız?\" \"Bir gün ya da bir günden az\" dediler. İçlerinden birini ellerindeki gümüş parayla şehre, temiz bir yiyecek almaya gönderdiler; dikkatli davranmasını ve kimseye fark ettirmemesini tembihlediler.\n\nKur'an, mağarada üç yüz yıl kaldıklarını ve buna dokuz yıl eklendiğini haber verir; ardından \"Ne kadar kaldıklarını Allah daha iyi bilir\" der.",
+    "en": "They were a few young people who believed in their Lord, and Allah increased them in guidance.\n\nTheir people worshipped others besides Allah. The young believers stood up and said, \"Our Lord is the Lord of the heavens and the earth. We will never call upon any god besides Him.\"\n\nTo protect their faith, they left their people, took refuge in a cave and prayed: \"Our Lord, grant us mercy from Yourself and guide us rightly in our affair.\"\n\nAllah cast them into a deep sleep in the cave for many years. When the sun rose, it inclined away from their cave to the right; when it set, it passed them by on the left. Their dog lay at the entrance with its forelegs stretched out.\n\nWhen they awoke, they asked one another, \"How long have you stayed?\" They said, \"A day, or part of a day.\" They sent one of them to the city with their silver coins to buy pure food, telling him to be careful and not let anyone notice him.\n\nThe Quran tells that they stayed in the cave three hundred years, adding nine, and then says: \"Allah knows best how long they stayed.\""
+   },
+   "hisse": {
+    "tr": "Hakkı korumak için yalnız kalan, Allah'a sığındığında yalnız değildir.",
+    "en": "Whoever stands alone for the truth is not alone when they take refuge in Allah."
+   },
+   "kaynaklar": [
+    {
+     "ayet": "18:9-26"
+    }
+   ],
+   "kapak": "magaradaki-gencler/kapak.webp"
+  }
+ ]
+}
