@@ -1,9 +1,9 @@
 {
- "calisma": "2026-12-01T21:08:44+00:00",
- "sure_sn": 18601,
- "sure_doldu": true,
- "indirilen": 5930,
- "atlanan_tam": 0,
+ "calisma": "2026-12-07T11:01:40+00:00",
+ "sure_sn": 10890,
+ "sure_doldu": false,
+ "indirilen": 2405,
+ "atlanan_tam": 5930,
  "hata": [
   "15544",
   "15122",
@@ -14,7 +14,8 @@
   "12302",
   "12301",
   "33273",
-  "33338"
+  "33338",
+  "16213"
  ],
  "utc_farki_yok": [
   "33292: aynada bu yıldan gün yok",
@@ -118,12 +119,10 @@
   "33342: aynada bu yıldan gün yok",
   "33344: aynada bu yıldan gün yok"
  ],
- "utc_farki_yok_sayi": 134,
- "karsilastirilan_gun": 195838,
- "farkli_gun": 32,
- "farkli_ilce": [
-  "15531"
- ],
+ "utc_farki_yok_sayi": 182,
+ "karsilastirilan_gun": 76950,
+ "farkli_gun": 0,
+ "farkli_ilce": [],
  "silinen_dosya": 0,
  "kaynak": "https://namazvakitleri.diyanet.gov.tr"
 }
