@@ -1,9 +1,9 @@
 {
- "calisma": "2026-12-07T11:01:40+00:00",
- "sure_sn": 10890,
+ "calisma": "2026-12-14T18:27:39+00:00",
+ "sure_sn": 1213,
  "sure_doldu": false,
- "indirilen": 2405,
- "atlanan_tam": 5930,
+ "indirilen": 0,
+ "atlanan_tam": 8335,
  "hata": [
   "15544",
   "15122",
@@ -13,6 +13,7 @@
   "12300",
   "12302",
   "12301",
+  "13452",
   "33273",
   "33338",
   "16213"
@@ -119,8 +120,8 @@
   "33342: aynada bu yıldan gün yok",
   "33344: aynada bu yıldan gün yok"
  ],
- "utc_farki_yok_sayi": 182,
- "karsilastirilan_gun": 76950,
+ "utc_farki_yok_sayi": 181,
+ "karsilastirilan_gun": 0,
  "farkli_gun": 0,
  "farkli_ilce": [],
  "silinen_dosya": 0,
