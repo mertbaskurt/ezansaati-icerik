@@ -1,0 +1,34 @@
+name: Siteyi yayımla
+
+# Vakitleri yeniden çekmeden site/ klasörünü yayımlar. Elle eklenen veriler
+# (camiler) haftalık aynayı beklemesin diye.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - site/v1/camiler/**
+      - .github/workflows/yayin.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ayna
+  cancel-in-progress: false
+
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
