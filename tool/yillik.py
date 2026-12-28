@@ -329,7 +329,13 @@ def main():
     with open(os.path.join(out_root, 'durum.json'), 'w', encoding='utf-8') as f:
         json.dump(summary, f, ensure_ascii=False, indent=1)
     print(json.dumps(summary, ensure_ascii=False))
-    if failed and len(failed) > max(10, (fetched + len(failed)) // 10):
+    # Diyanet'te sayfası hep bozuk olan birkaç ilçe var (HTTP 500, tablosuz
+    # sayfa, "1.00:" saatleri; Aralık 2026'da 14). Onlar işi düşürmez,
+    # durum.json'da listelenir. Pay, bu çalışmada açılan bütün sayfalara
+    # oranlanır: site kesilirse hepsi düşer ve iş yine kırmızı olur.
+    tried = fetched + len(failed) + len(no_offset)
+    if len(failed) > max(25, tried // 10):
+        print(f'HATA: {tried} sayfanın {len(failed)} tanesi okunamadı', file=sys.stderr)
         sys.exit(1)
     # Diyanet sayfası ile EzanVakti aynası %1'den fazla ayrışıyorsa dur.
     if compared and differing / compared > 0.01:
