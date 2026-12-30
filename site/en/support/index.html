@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ezan Saati Support</title>
+<link rel="stylesheet" href="../../sayfa.css">
+<style>
+:root{--accent:#125f57;--panel:#e5f0e9;--gold:#976419}
+@media(prefers-color-scheme:dark){:root{--accent:#9ddfcc;--panel:#162f2b;--gold:#f3cd86}}
+main{padding-top:28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px;padding-bottom:16px}
+strong{display:flex;align-items:center;gap:10px}
+svg{color:var(--gold)}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);letter-spacing:-.035em;margin:0 0 20px}
+h2{font-size:1.2rem}
+section{border-radius:18px;background:var(--panel);padding:20px clamp(16px,4vw,26px)}
+section h2{margin:0 0 4px}
+section a{display:inline-block;overflow-wrap:anywhere;max-width:100%;font-weight:650;margin:0 0 12px}
+a{text-underline-offset:.2em}
+:is(a,summary):focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+details{border-bottom:1px solid var(--line)}
+summary{padding:16px 0;cursor:pointer;font-weight:600;line-height:1.45}
+summary::marker{color:var(--accent)}
+details p{margin-bottom:20px}
+footer{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<header><strong><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2a14 14 0 1 0 11 17A12 12 0 0 1 19 2Z" fill="currentColor"/><path fill="currentColor" d="m25 3 1.4 4.6L31 9l-4.6 1.4L25 15l-1.4-4.6L19 9l4.6-1.4Z"/></svg>Ezan Saati</strong>
+<a href="../../destek/" lang="tr" hreflang="tr">Türkçe</a></header>
+<h1>How can we help?</h1>
+<section aria-labelledby="contact">
+<h2 id="contact">Email support</h2>
+<a href="mailto:mertbaskurt1@gmail.com">mertbaskurt1@gmail.com</a>
+<p>Describe what happened and include your device model, operating system and Ezan Saati version so we can look into it.</p>
+<p class="meta">Please leave out passwords, verification codes and payment details.</p>
+</section>
+<h2>Common questions</h2>
+<details><summary>Prayer times look different</summary><p>Check the selected city and calculation method in the app, then check your phone’s date, time and time zone. If the difference persists, tell us the city, date, prayer and timetable you compared it with. You don’t need to share your street address or precise location.</p></details>
+<details><summary>Notifications are missing or silent</summary><p>In Ezan Saati, enable the alert for the prayer you want. In your phone’s notification settings, allow notifications and sounds for Ezan Saati. Silent mode and Focus settings can also affect sounds.</p></details>
+<details><summary>My Premium purchase is missing</summary><p>Check that you’re online and signed in to the store account you used for the purchase. Open the Premium screen in the app and tap “Restore”. If the issue persists, contact us before buying again.</p></details>
+<details><summary>The Qibla direction looks wrong</summary><p>Check the selected city. When using the compass, hold your phone flat and move it away from magnetic cases and metal surfaces.</p></details>
+<footer>
+<a href="../privacy/">Privacy policy</a>
+<a href="../terms/">Terms of use</a>
+<a href="../data-deletion/">Data deletion</a>
+</footer>
+</main>
+</body>
+</html>

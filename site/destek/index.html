@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ezan Saati Destek</title>
+<link rel="stylesheet" href="../sayfa.css">
+<style>
+:root{--accent:#125f57;--panel:#e5f0e9;--gold:#976419}
+@media(prefers-color-scheme:dark){:root{--accent:#9ddfcc;--panel:#162f2b;--gold:#f3cd86}}
+main{padding-top:28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px;padding-bottom:16px}
+strong{display:flex;align-items:center;gap:10px}
+svg{color:var(--gold)}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);letter-spacing:-.035em;margin:0 0 20px}
+h2{font-size:1.2rem}
+section{border-radius:18px;background:var(--panel);padding:20px clamp(16px,4vw,26px)}
+section h2{margin:0 0 4px}
+section a{display:inline-block;overflow-wrap:anywhere;max-width:100%;font-weight:650;margin:0 0 12px}
+a{text-underline-offset:.2em}
+:is(a,summary):focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+details{border-bottom:1px solid var(--line)}
+summary{padding:16px 0;cursor:pointer;font-weight:600;line-height:1.45}
+summary::marker{color:var(--accent)}
+details p{margin-bottom:20px}
+footer{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<header><strong><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2a14 14 0 1 0 11 17A12 12 0 0 1 19 2Z" fill="currentColor"/><path fill="currentColor" d="m25 3 1.4 4.6L31 9l-4.6 1.4L25 15l-1.4-4.6L19 9l4.6-1.4Z"/></svg>Ezan Saati</strong>
+<a href="../en/support/" lang="en" hreflang="en">English</a></header>
+<h1>Nasıl yardımcı olabiliriz?</h1>
+<section aria-labelledby="contact">
+<h2 id="contact">Destek ekibine yaz</h2>
+<a href="mailto:mertbaskurt1@gmail.com">mertbaskurt1@gmail.com</a>
+<p>Sorunu kısaca anlat. Cihaz modelini, işletim sistemini ve Ezan Saati sürümünü eklersen sorunu daha kolay inceleyebiliriz.</p>
+<p class="meta">Parola, doğrulama kodu veya ödeme bilgisi gönderme.</p>
+</section>
+<h2>Sık sorulan sorular</h2>
+<details><summary>Namaz vakitleri farklı görünüyor</summary><p>Uygulamada seçili şehri ve hesaplama yöntemini kontrol et. Telefonunun tarih, saat ve saat dilimi ayarlarını doğrula. Fark sürüyorsa bize şehri, tarihi, hangi vakitte fark gördüğünü ve karşılaştırdığın takvimi yaz. Açık adresin veya kesin konumun gerekmiyor.</p></details>
+<details><summary>Bildirim gelmiyor veya ses çalmıyor</summary><p>Önce Ezan Saati’nde ilgili vakit için bildirimi aç. Ardından telefonunun bildirim ayarlarında Ezan Saati’ne izin verildiğini ve seslerin açık olduğunu kontrol et. Sessiz mod ve Odak ayarları da sesi etkileyebilir.</p></details>
+<details><summary>Premium satın almam görünmüyor</summary><p>Satın alırken kullandığın mağaza hesabının açık olduğunu ve internete bağlı olduğunu kontrol et. Uygulamada Premium ekranını açıp “Geri yükle”ye dokun. Sorun sürerse tekrar satın almadan önce bize yaz.</p></details>
+<details><summary>Kıble yönü beklediğimden farklı</summary><p>Seçili şehri kontrol et. Pusulayı kullanırken telefonunu düz tut ve mıknatıslı kılıflardan veya metal yüzeylerden uzaklaştır.</p></details>
+<footer>
+<a href="../gizlilik/">Gizlilik politikası</a>
+<a href="../sartlar/">Kullanım şartları</a>
+<a href="../veri-silme/">Veri silme</a>
+</footer>
+</main>
+</body>
+</html>
